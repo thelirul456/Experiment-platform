@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio de programación</title>
+<style>
+:root{--fondo:#07121d;--hondo:#0a1622;--linea:#1b3347;--tinta:#e6eef4;--tenue:#8ea3b4;--claro:#e8eef2;--glow:159,208,255;--ia:#b9a4ff;--ok:#6ee7a8;--mal:#ff8f82;--r:22px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;padding:22px;background:linear-gradient(160deg,#6d8ca6,#48657f);color:var(--tinta);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+code,pre,textarea{font-family:ui-monospace,"Cascadia Code",Menlo,Consolas,monospace}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #5aa7e6;outline-offset:2px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:999px;padding:.55rem 1.2rem;background:var(--claro);color:var(--hondo)}
+button:hover:not(:disabled){background:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.sec{background:transparent;color:var(--tinta);border:1px solid #35566f}
+button.sec:hover:not(:disabled){background:#10263a}
+input,select{font:inherit;width:100%;padding:.6rem .8rem;border:1px solid #223a4d;border-radius:14px;background:#0e1d2b;color:var(--tinta)}
+input::placeholder{color:#6b8194}
+select option{background:#0e1d2b}
+
+/* marco general */
+.marco{height:calc(100vh - 44px);min-height:600px;display:grid;grid-template-columns:68px 1fr;gap:14px;padding:16px;background:#93a5ae;border:6px solid #17303f;border-radius:32px;box-shadow:0 18px 50px rgba(8,22,36,.45)}
+.marco.trabajo{grid-template-columns:68px 1fr 340px}
+.lateral,.principal,.panel{background:var(--fondo);border-radius:var(--r);min-height:0}
+.lateral{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0}
+.lateral .sp{flex:1}
+.lateral hr{width:30px;margin:2px 0;border:0;border-top:1px solid #2a4a63}
+.circulo{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--claro);color:var(--hondo)}
+.pasos{display:flex;flex-direction:column;gap:10px}
+.paso{width:36px;height:36px;border-radius:10px;background:var(--claro);color:var(--hondo);display:grid;place-items:center;font-weight:700;font-size:.9rem;opacity:.38}
+.paso.hecho{opacity:1}
+.paso.activo{opacity:1;box-shadow:0 0 0 3px var(--fondo),0 0 0 5px #5aa7e6}
+.principal{overflow:auto}
+.derecha{display:none;grid-template-rows:1fr 170px;gap:14px;min-height:0}
+.marco.trabajo .derecha{display:grid}
+
+/* pantallas centradas */
+.centro{max-width:520px;margin:7vh auto;padding:0 1.5rem}
+.centro h1{font-size:1.7rem;line-height:1.2;margin:0 0 .4rem}
+.centro p{color:var(--tenue);margin:.2rem 0 1.2rem}
+.caja{background:var(--hondo);border:1px solid var(--linea);border-radius:18px;padding:1.2rem;margin-bottom:1rem}
+.caja h2{font-size:1rem;margin:0 0 .6rem}
+label{display:block;font-weight:600;margin:.8rem 0 .3rem}
+label.check{display:flex;gap:.6rem;font-weight:400;align-items:flex-start;color:var(--tenue)}
+label.check input{width:auto;margin-top:.35rem}
+.err{color:var(--mal);margin:.6rem 0;min-height:1.2em}
+.codigo-grande{font:700 2.6rem/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;margin:.4rem 0 1.2rem;color:var(--claro);text-shadow:0 0 14px rgba(var(--glow),.6)}
+.insignia{display:inline-block;padding:.12rem .8rem;border-radius:999px;font-weight:700;font-size:.85rem}
+.insignia.IA{background:var(--ia);color:#1a1033}.insignia.SIN_IA{background:#cfd9e1;color:var(--hondo)}
+
+/* zona de trabajo */
+#s-trabajo{height:100%;display:grid;grid-template-columns:minmax(250px,32%) 1fr;grid-template-rows:auto 1fr;min-height:0}
+.barra{grid-column:1/3;display:flex;align-items:center;gap:.9rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--linea)}
+.enunciado{padding:1rem 1.2rem;overflow:auto;font-size:.94rem;border-right:1px solid var(--linea);min-height:0}
+.enunciado h1{font-size:1.15rem;margin:.1rem 0 .6rem}.enunciado h2{font-size:1rem;margin:1.1rem 0 .4rem;color:var(--claro)}
+.enunciado p,.enunciado li{color:#c9d6e0}
+.enunciado pre{background:#0b1a28;border:1px solid var(--linea);padding:.6rem .7rem;border-radius:12px;overflow:auto;font-size:.82rem;color:#d6e3ee}
+.enunciado code{background:#10263a;padding:.05rem .35rem;border-radius:6px;font-size:.87em;color:#d6e3ee}
+.enunciado pre code{background:none;padding:0}
+.trabajo-der{display:flex;flex-direction:column;min-height:0}
+.editor-zona{flex:1;min-height:0;padding:.7rem .7rem 0}
+#editor{width:100%;height:100%;border-radius:14px;overflow:hidden;border:1px solid var(--linea)}
+#editor-txt{width:100%;height:100%;border:0;padding:.9rem;resize:none;font-size:14px;tab-size:4;background:#0a1622;color:#dbe7f1}
+.resultado{margin:.7rem .7rem 0;padding:.65rem .9rem;border:1px solid var(--linea);border-radius:14px;background:var(--hondo);font-size:.92rem;max-height:34%;overflow:auto}
+.resultado pre{white-space:pre-wrap;margin:.3rem 0 0;font-size:.8rem;color:var(--mal)}
+.resultado .ok{color:var(--ok);font-weight:600;margin:.4rem 0 0}
+.resultado .tenue{color:var(--tenue)}
+.acciones{display:flex;gap:.6rem;align-items:center;padding:.8rem .7rem}
+
+/* chat */
+.chat{display:flex;flex-direction:column;padding:16px;gap:12px}
+.pildora{align-self:flex-start;background:var(--claro);color:var(--hondo);font-weight:700;font-size:.8rem;padding:.2rem .9rem;border-radius:999px}
+.pildora.apagado{opacity:.45}
+.msgs{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.6rem}
+.msg{padding:.5rem .8rem;border-radius:16px;font-size:.88rem;white-space:pre-wrap;word-break:break-word}
+.msg.u{background:#17324a;align-self:flex-end;max-width:92%}
+.msg.a{background:#14233a;border:1px solid #3b3566}
+.msg.nota{color:var(--tenue);text-align:center;background:none}
+.msg pre{background:#0a1622;border:1px solid var(--linea);padding:.5rem;border-radius:10px;overflow:auto;font-size:.78rem;white-space:pre;margin:.4rem 0 .3rem}
+.msg .copiar{font-size:.72rem;padding:.12rem .6rem}
+.chat-in{display:flex;gap:.5rem}
+.chat-in input{flex:1;border:0;border-radius:999px;background:var(--claro);color:var(--hondo);padding:.7rem 1rem}
+.chat-in input::placeholder{color:#5d7384}
+.chat-in input:disabled{opacity:.5}
+.chat-in button{width:44px;height:44px;padding:0;font-size:1.1rem}
+
+/* cronómetro */
+.relojp{display:grid;place-items:center}
+.reloj{display:flex;gap:8px;align-items:center}
+.dig{width:46px;height:66px;display:grid;place-items:center;border:3px solid var(--claro);border-radius:12px;color:var(--claro);font:700 38px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1;box-shadow:0 0 14px rgba(var(--glow),.55),inset 0 0 10px rgba(var(--glow),.22);text-shadow:0 0 8px rgba(var(--glow),.8)}
+.sep{color:var(--claro);font:700 34px/1 ui-monospace,Consolas,monospace;text-shadow:0 0 8px rgba(var(--glow),.8)}
+.reloj.poco .dig{border-color:var(--mal);color:var(--mal);box-shadow:0 0 14px rgba(255,143,130,.55),inset 0 0 10px rgba(255,143,130,.2);text-shadow:0 0 8px rgba(255,143,130,.8)}
+.reloj.poco .sep{color:var(--mal)}
+
+.centro.ancho{max-width:780px}
+.resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:1rem 0}
+.tarjeta{background:var(--hondo);border:1px solid var(--linea);border-radius:18px;padding:1rem 1.1rem}
+.tarjeta h3{margin:.1rem 0 .5rem;font-size:.95rem;display:flex;gap:.6rem;align-items:center}
+.tarjeta dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:.25rem .8rem;font-size:.9rem}
+.tarjeta dt{color:var(--tenue)}.tarjeta dd{margin:0;font-weight:600;text-align:right}
+.centro .estado-ok{color:var(--ok)}.centro .estado-mal{color:var(--mal)}
+.veredicto{background:var(--hondo);border:1px solid var(--linea);border-left:4px solid #5aa7e6;border-radius:14px;padding:.8rem 1rem;color:var(--tinta);margin-bottom:1.2rem}
+/* administrador */
+#s-admin{padding:1.2rem 1.4rem}
+.adm-cab{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem}
+.adm-cab h1{font-size:1.3rem;margin:0;flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:1.2rem}
+.kpi{background:var(--hondo);border:1px solid var(--linea);border-radius:16px;padding:.8rem 1rem}
+.kpi b{display:block;font-size:1.5rem;line-height:1.25;color:var(--claro)}.kpi span{color:var(--tenue);font-size:.8rem}
+.adm-panel{background:var(--hondo);border:1px solid var(--linea);border-radius:18px;padding:1rem 1.1rem;margin-bottom:1.2rem}
+.adm-panel h2{font-size:1rem;margin:0 0 .8rem}
+.ctrl{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:.8rem}
+.ctrl label{margin:0;font-size:.78rem;color:var(--tenue);font-weight:600}
+.ctrl select{width:auto;min-width:170px;padding:.4rem .7rem;margin-top:.2rem;display:block}
+.ctrl .chk{display:flex;gap:.45rem;align-items:center;font-weight:400;font-size:.85rem;color:var(--tinta)}.ctrl .chk input{width:auto}
+#grafica{position:relative}
+#grafica svg{width:100%;height:auto;display:block}
+#tip{position:absolute;pointer-events:none;background:#e8eef2;color:#0a1622;padding:.4rem .65rem;border-radius:10px;font-size:.78rem;line-height:1.4;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4);display:none;z-index:5}
+.pt{cursor:pointer}.pt:hover{r:8}.barra{cursor:pointer}.barra:hover{fill-opacity:.45}
+.par{cursor:pointer}.par:hover .vis{stroke-opacity:1;stroke-width:4}
+.leyenda{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.8rem;color:var(--tenue);margin-top:.5rem}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.4rem}
+.tabla-w{overflow:auto;max-height:360px;border:1px solid var(--linea);border-radius:12px}
+table.t{border-collapse:collapse;width:100%;font-size:.82rem}
+table.t th,table.t td{padding:.42rem .7rem;border-bottom:1px solid #12293c;text-align:left;white-space:nowrap}
+table.t th{background:#0c1c2b;position:sticky;top:0;color:var(--claro)}
+table.t#t-filas th{cursor:pointer}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){
+  body{padding:10px}.marco,.marco.trabajo{height:auto;grid-template-columns:1fr}
+  .lateral{flex-direction:row;padding:10px 16px}.lateral hr{display:none}.pasos{flex-direction:row}.lateral .sp{flex:1}
+  .marco.trabajo .derecha{grid-template-rows:auto;grid-template-columns:1fr}.chat{min-height:320px}
+  #s-trabajo{grid-template-columns:1fr;height:auto}.barra{grid-column:1}.enunciado{border-right:0;max-height:300px}.editor-zona{height:380px;flex:none}
+}
+</style>
+</head>
+<body>
+<div class="marco" id="marco">
+  <nav class="lateral">
+    <div class="circulo" id="avatar" title="Tu código de participante">●</div>
+    <hr>
+    <div class="pasos" id="pasos">
+      <div class="paso" title="Registro">R</div>
+      <div class="paso" title="Periodo 1">1</div>
+      <div class="paso" title="Periodo 2">2</div>
+      <div class="paso" title="Fin">F</div>
+    </div>
+    <span class="sp"></span>
+    <button class="circulo" id="btn-terminar" title="No puedo continuar (cierra este periodo)" disabled>✕</button>
+  </nav>
+
+  <main class="principal">
+    <section id="s-inicio" class="centro" hidden>
+      <h1>Estudio de programación</h1>
+      <p>Resolverás dos ejercicios cortos de automatización con scripts en Python.</p>
+      <div class="caja">
+        <h2>Ya tengo un código</h2>
+        <label for="in-codigo">Código de participante</label>
+        <input id="in-codigo" placeholder="P001" autocomplete="off">
+        <p class="err" id="err-login"></p>
+        <button id="btn-login">Continuar</button>
+      </div>
+      <div class="caja">
+        <h2>Soy nuevo</h2>
+        <label for="in-exp">Tu nivel de experiencia programando</label>
+        <select id="in-exp">
+          <option value="">Elige una opción</option>
+          <option value="junior">Junior (menos de 2 años)</option>
+          <option value="mid">Intermedio (2 a 5 años)</option>
+          <option value="senior">Senior (más de 5 años)</option>
+        </select>
+        <label class="check"><input type="checkbox" id="in-consent"><span>He leído y acepto el consentimiento informado. Entiendo que se registrarán mis tiempos, mis ejecuciones de código y mi interacción con el asistente de IA con fines de investigación. <em>[Sustituye este texto por el de tu universidad.]</em></span></label>
+        <p class="err" id="err-reg"></p>
+        <button id="btn-reg">Registrarme</button>
+      </div>
+    </section>
+
+    <section id="s-codigo" class="centro" hidden>
+      <h1>Te has registrado</h1>
+      <p>Este es tu código de participante. Anótalo: lo necesitarás si cierras la página.</p>
+      <div class="codigo-grande" id="mi-codigo"></div>
+      <button id="btn-codigo-ok">Continuar</button>
+    </section>
+
+    <section id="s-listo" class="centro" hidden>
+      <h1 id="listo-titulo"></h1>
+      <p><span class="insignia" id="listo-insignia"></span></p>
+      <div class="caja"><p id="listo-texto" style="color:inherit;margin:0"></p></div>
+      <button id="btn-empezar">Empezar y activar el cronómetro</button>
+    </section>
+
+    <section id="s-pausa" class="centro" hidden>
+      <h1>Descanso entre periodos</h1>
+      <p>El segundo periodo se habilitará en <strong id="pausa-t" style="color:var(--claro)">--:--</strong>.</p>
+    </section>
+
+    <section id="s-fin" class="centro ancho" hidden>
+      <h1>Has terminado</h1>
+      <p>Gracias por participar. Este es el resumen de tu prueba.</p>
+      <div class="resumen" id="fin-tarjetas"></div>
+      <div class="veredicto" id="fin-veredicto"></div>
+      <button id="btn-otra">Volver a hacerla con otro usuario</button>
+    </section>
+
+    <section id="s-adminlogin" class="centro" hidden>
+      <h1>Administrador</h1>
+      <p>Introduce el token de administrador para ver las estadísticas.</p>
+      <div class="caja">
+        <label for="in-token">Token</label>
+        <input id="in-token" type="password" autocomplete="off">
+        <p class="err" id="err-admin"></p>
+        <div style="display:flex;gap:.6rem"><button id="btn-admin">Entrar</button><button class="sec" id="btn-admin-volver">Volver</button></div>
+      </div>
+    </section>
+
+    <section id="s-admin" hidden>
+      <div class="adm-cab">
+        <h1>Estadísticas del estudio</h1>
+        <button class="sec" id="btn-recargar">Actualizar</button>
+        <button id="btn-csv">Descargar CSV</button>
+        <button class="sec" id="btn-salir-admin">Salir</button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="adm-panel"><h2>Resumen por tratamiento</h2><div class="tabla-w"><table class="t" id="t-trat"></table></div></div>
+      <div class="adm-panel">
+        <h2>Gráfica interactiva</h2>
+        <div class="ctrl">
+          <div><label for="c-metrica">Métrica</label><select id="c-metrica">
+            <option value="tiempo_s">Tiempo total</option>
+            <option value="tiempo_primer_test_s">Tiempo hasta el primer test pasado</option>
+            <option value="puntuacion">Puntuación</option>
+            <option value="n_ejecuciones">Nº de ejecuciones</option>
+            <option value="tests_ok">Tests pasados</option>
+            <option value="n_prompts">Nº de prompts a la IA</option>
+            <option value="n_pegados">Nº de pegados</option></select></div>
+          <div><label for="c-grupo">Agrupar por</label><select id="c-grupo">
+            <option value="tratamiento">Tratamiento (con IA / sin IA)</option>
+            <option value="experiencia">Experiencia</option>
+            <option value="pareja">Pareja de ejercicios</option>
+            <option value="periodo">Periodo</option>
+            <option value="secuencia">Secuencia (AB / BA)</option></select></div>
+          <div><label for="c-vista">Vista</label><select id="c-vista">
+            <option value="medias">Promedios y puntos</option>
+            <option value="pareada">Pareada (cada participante)</option></select></div>
+          <label class="chk"><input type="checkbox" id="c-solo" checked> Solo periodos completados</label>
+        </div>
+        <div id="grafica"><svg id="svg" role="img" aria-label="Gráfica de resultados"></svg><div id="tip"></div></div>
+        <div class="leyenda" id="leyenda"></div>
+      </div>
+      <div class="adm-panel"><h2>Todos los periodos <span style="color:var(--tenue);font-weight:400;font-size:.8rem">(clic en una columna para ordenar)</span></h2>
+        <div class="tabla-w"><table class="t" id="t-filas"></table></div></div>
+    </section>
+
+    <section id="s-trabajo" hidden>
+      <div class="barra"><strong id="t-periodo"></strong><span class="insignia" id="t-insignia"></span></div>
+      <div class="enunciado" id="enunciado"></div>
+      <div class="trabajo-der">
+        <div class="editor-zona"><div id="editor"></div></div>
+        <div class="resultado" id="resultado"></div>
+        <div class="acciones"><button id="btn-ejecutar">Ejecutar tests</button></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="derecha">
+    <div class="panel chat">
+      <div class="pildora" id="chat-titulo">Asistente de IA</div>
+      <div class="msgs" id="msgs"></div>
+      <div class="chat-in">
+        <input id="in-chat" placeholder="Pregunta lo que necesites…" autocomplete="off">
+        <button id="btn-chat" title="Enviar">↑</button>
+      </div>
+    </div>
+    <div class="panel relojp"><div class="reloj" id="reloj"></div></div>
+  </aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let codigo = localStorage.getItem('codigo') || '';
+let est = null, ed = null, reloj = null, t0 = 0, rest0 = 0, pausaId = null, enCurso = false;
+
+async function api(ruta, datos) {
+  const r = await fetch('/api/' + ruta, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({codigo, ...datos})});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Error de servidor');
+  return j;
+}
+const evento = (tipo, detalle) => { if (enCurso) api('evento', {tipo, detalle: detalle || {}}).catch(() => {}); };
+const SECCIONES = ['s-inicio','s-codigo','s-listo','s-pausa','s-fin','s-trabajo','s-adminlogin','s-admin'];
+let previo = '';
+const mostrar = id => {
+  SECCIONES.forEach(s => $('#' + s).hidden = s !== id);
+  $('#marco').classList.toggle('trabajo', id === 's-trabajo');
+  $('#btn-terminar').disabled = id !== 's-trabajo';
+  $('#avatar').textContent = id.startsWith('s-admin') ? 'ADM' : (codigo || '●');
+  const n = id.startsWith('s-admin') ? -1 : (id === 's-inicio' || id === 's-codigo') ? 0 : (est && est.fase === 'fin') ? 3 : (est ? est.periodo : 0);
+  document.querySelectorAll('.paso').forEach((p, i) => { p.classList.toggle('activo', i === n); p.classList.toggle('hecho', i < n); });
+};
+const fmtReloj = s => { const t = mmss(s); return [...t].map(c => c === ':' ? '<span class="sep">:</span>' : `<span class="dig">${c}</span>`).join(''); };
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/* ---- markdown mínimo para el enunciado ---- */
+function md(src) {
+  const inl = t => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  const out = []; let code = false, buf = [], lista = null;
+  const cerrar = () => { if (lista) { out.push('</' + lista + '>'); lista = null; } };
+  for (const l of src.split('\n')) {
+    if (l.startsWith('```')) { if (code) { out.push('<pre>' + esc(buf.join('\n')) + '</pre>'); buf = []; code = false; } else { cerrar(); code = true; } continue; }
+    if (code) { buf.push(l); continue; }
+    let m;
+    if ((m = l.match(/^(#{1,3})\s+(.*)/))) { cerrar(); out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`); }
+    else if ((m = l.match(/^\d+\.\s+(.*)/))) { if (lista !== 'ol') { cerrar(); out.push('<ol>'); lista = 'ol'; } out.push('<li>' + inl(m[1]) + '</li>'); }
+    else if ((m = l.match(/^\s*[-*]\s+(.*)/))) { if (lista !== 'ul') { cerrar(); out.push('<ul>'); lista = 'ul'; } out.push('<li>' + inl(m[1]) + '</li>'); }
+    else if (!l.trim()) cerrar();
+    else { cerrar(); out.push('<p>' + inl(l) + '</p>'); }
+  }
+  cerrar(); return out.join('');
+}
+
+/* ---- editor: Monaco con respaldo a textarea ---- */
+const MONACO = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
+function editorTexto() {
+  const ta = document.createElement('textarea'); ta.id = 'editor-txt'; ta.spellcheck = false;
+  $('#editor').replaceChildren(ta);
+  ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const p = ta.selectionStart; ta.setRangeText('    ', p, ta.selectionEnd, 'end'); } });
+  ta.addEventListener('paste', e => evento('pegado', {chars: (e.clipboardData.getData('text') || '').length}));
+  return {get: () => ta.value, set: v => { ta.value = v; }};
+}
+function crearEditor(valor) {
+  return new Promise(resolve => {
+    let hecho = false;
+    const fin = e => { if (!hecho) { hecho = true; resolve(e); } };
+    const s = document.createElement('script'); s.src = MONACO + '/loader.js';
+    s.onerror = () => { const e = editorTexto(); e.set(valor); fin(e); };
+    s.onload = () => {
+      require.config({paths: {vs: MONACO}});
+      require(['vs/editor/editor.main'], () => {
+        monaco.editor.defineTheme('estudio', {base: 'vs-dark', inherit: true, rules: [], colors: {'editor.background': '#0a1622'}});
+        const m = monaco.editor.create($('#editor'), {value: valor, language: 'python', theme: 'estudio', automaticLayout: true,
+          minimap: {enabled: false}, fontSize: 14, scrollBeyondLastLine: false, tabSize: 4});
+        m.onDidPaste(ev => evento('pegado', {chars: m.getModel().getValueInRange(ev.range).length}));
+        fin({get: () => m.getValue(), set: v => m.setValue(v)});
+      });
+    };
+    document.head.appendChild(s);
+    setTimeout(() => { if (!hecho) { const e = editorTexto(); e.set(valor); fin(e); } }, 8000);
+  });
+}
+
+/* ---- flujo ---- */
+async function refrescar() {
+  est = await api('estado');
+  enCurso = false; clearInterval(reloj); clearInterval(pausaId);
+  switch (est.fase) {
+    case 'fin': mostrar('s-fin'); return pintarResumen(est.resumen || []);
+    case 'espera': {
+      mostrar('s-pausa'); const fin = performance.now() + est.espera_s * 1000;
+      const tick = () => { const r = (fin - performance.now()) / 1000; $('#pausa-t').textContent = mmss(r); if (r <= 0) { clearInterval(pausaId); refrescar(); } };
+      tick(); pausaId = setInterval(tick, 500); return;
+    }
+    case 'listo': {
+      mostrar('s-listo');
+      $('#listo-titulo').textContent = `Periodo ${est.periodo} de ${est.total_periodos}`;
+      const b = $('#listo-insignia'); b.className = 'insignia ' + est.condicion;
+      b.textContent = est.condicion === 'IA' ? 'Con asistente de IA' : 'Sin asistente de IA';
+      const lim = Math.round(est.tiempo_max_s / 60);
+      $('#listo-texto').textContent = (est.condicion === 'IA'
+        ? 'En este periodo puedes usar el asistente de IA integrado en la página. '
+        : 'En este periodo no puedes usar ningún asistente de IA, ni en esta página ni en otras pestañas o programas. ')
+        + `Tienes ${lim} minutos desde que pulses el botón. Ejecuta los tests tantas veces como quieras: terminas cuando pasen todos.`;
+      return;
+    }
+    case 'en_curso': return trabajo();
+  }
+}
+
+async function trabajo() {
+  mostrar('s-trabajo');
+  $('#t-periodo').textContent = `Periodo ${est.periodo} de ${est.total_periodos}`;
+  const b = $('#t-insignia'); b.className = 'insignia ' + est.condicion; b.textContent = est.ia ? 'Con IA' : 'Sin IA';
+  $('#enunciado').innerHTML = md(est.enunciado);
+  $('#in-chat').disabled = !est.ia; $('#btn-chat').disabled = !est.ia;
+  $('#in-chat').placeholder = est.ia ? 'Pregunta lo que necesites…' : 'Desactivado en este periodo';
+  $('#chat-titulo').textContent = est.ia ? 'Asistente de IA' : 'Asistente desactivado';
+  $('#chat-titulo').classList.toggle('apagado', !est.ia);
+  $('#msgs').replaceChildren();
+  if (!est.ia) { const n = document.createElement('div'); n.className = 'msg nota'; n.textContent = 'En este periodo no hay asistente de IA.'; $('#msgs').append(n); }
+  $('#resultado').innerHTML = '<span class="tenue">Pulsa «Ejecutar tests» para probar tu código.</span>';
+  if (!ed) ed = await crearEditor(est.codigo_inicial); else ed.set(est.codigo_inicial);
+  enCurso = true; rest0 = est.restante_s; t0 = performance.now();
+  clearInterval(reloj);
+  const tick = () => {
+    const r = rest0 - (performance.now() - t0) / 1000;
+    $('#reloj').innerHTML = fmtReloj(r); $('#reloj').classList.toggle('poco', r < 120);
+    if (r <= 0) { clearInterval(reloj); enCurso = false; $('#resultado').textContent = 'Se acabó el tiempo.'; setTimeout(refrescar, 1200); }
+  };
+  tick(); reloj = setInterval(tick, 250);
+}
+
+$('#in-codigo').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-login').click(); });
+$('#btn-login').onclick = async () => {
+  const v = $('#in-codigo').value.trim().toUpperCase(); $('#err-login').textContent = '';
+  if (v === '000ADMIN') return abrirLoginAdmin();
+  codigo = v;
+  try { await refrescar(); localStorage.setItem('codigo', codigo); } catch (e) { $('#err-login').textContent = e.message; }
+};
+$('#btn-reg').onclick = async () => {
+  $('#err-reg').textContent = '';
+  try {
+    codigo = '';
+    const r = await api('registro', {experiencia: $('#in-exp').value, consentimiento: $('#in-consent').checked, previo});
+    codigo = r.codigo; localStorage.setItem('codigo', codigo); $('#mi-codigo').textContent = codigo; mostrar('s-codigo');
+  } catch (e) { $('#err-reg').textContent = e.message; }
+};
+$('#btn-codigo-ok').onclick = refrescar;
+$('#btn-empezar').onclick = async () => { await api('iniciar'); refrescar(); };
+$('#btn-terminar').onclick = async () => {
+  if (!confirm('¿Seguro? Se cerrará este periodo sin haber pasado todos los tests.')) return;
+  await api('terminar'); refrescar();
+};
+$('#btn-ejecutar').onclick = async () => {
+  const btn = $('#btn-ejecutar'); btn.disabled = true; btn.textContent = 'Ejecutando…';
+  try {
+    const r = await api('ejecutar', {codigo_fuente: ed.get()});
+    if (r.expirado) return refrescar();
+    let h = '';
+    if (r.error) h = `<strong>No se pudo ejecutar el código.</strong><pre>${esc(r.error)}</pre>`;
+    else h = `Tests públicos: <strong>${r.publicos_ok}/${r.publicos_total}</strong> · ocultos: <strong>${r.ocultos_ok}/${r.ocultos_total}</strong> · puntuación: <strong>${r.puntuacion}</strong>`;
+    if (r.completado) { h += '<p class="ok">¡Todos los tests pasan! Periodo completado.</p>'; setTimeout(refrescar, 1800); }
+    $('#resultado').innerHTML = h;
+  } catch (e) { $('#resultado').textContent = e.message; }
+  btn.disabled = false; btn.textContent = 'Ejecutar tests';
+};
+
+/* ---- chat con IA ---- */
+function pintarRespuesta(txt) {
+  const d = document.createElement('div'); d.className = 'msg a';
+  txt.split(/```(?:\w+)?\n?/).forEach((trozo, i) => {
+    if (i % 2 === 0) { if (trozo.trim()) d.append(document.createTextNode(trozo.trim())); return; }
+    const pre = document.createElement('pre'); pre.textContent = trozo.replace(/\n$/, '');
+    const b = document.createElement('button'); b.className = 'copiar'; b.textContent = 'Copiar';
+    b.onclick = () => { navigator.clipboard?.writeText(trozo); evento('ia_copiar', {chars: trozo.length}); b.textContent = 'Copiado'; };
+    d.append(pre, b);
+  });
+  $('#msgs').append(d); d.scrollIntoView({block: 'nearest'});
+}
+$('#btn-chat').onclick = async () => {
+  const t = $('#in-chat').value.trim(); if (!t) return;
+  $('#in-chat').value = '';
+  const u = document.createElement('div'); u.className = 'msg u'; u.textContent = t; $('#msgs').append(u); u.scrollIntoView({block: 'nearest'});
+  const btn = $('#btn-chat'); btn.disabled = true;
+  try { pintarRespuesta((await api('ia', {mensaje: t, codigo_actual: ed.get()})).respuesta); }
+  catch (e) { pintarRespuesta('Error: ' + e.message); }
+  btn.disabled = !est.ia;
+};
+$('#in-chat').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#btn-chat').click(); } });
+
+/* ---- telemetría de foco ---- */
+window.addEventListener('blur', () => evento('foco_perdido'));
+window.addEventListener('focus', () => evento('foco_recuperado'));
+
+/* ---- resumen final y repetir la prueba ---- */
+function pintarResumen(rs) {
+  const T = $('#fin-tarjetas'); T.replaceChildren();
+  rs.forEach(r => {
+    const d = document.createElement('div'); d.className = 'tarjeta';
+    d.innerHTML = `<h3>Periodo ${r.periodo} <span class="insignia ${r.tratamiento}">${r.tratamiento === 'IA' ? 'Con IA' : 'Sin IA'}</span></h3>
+      <p class="${r.completado ? 'estado-ok' : 'estado-mal'}" style="margin:0 0 .6rem;font-weight:600">${r.completado ? '✔ Completado' : '✕ No completado'}</p>
+      <dl><dt>Tiempo</dt><dd>${r.tiempo_s === '' ? '–' : mmss(r.tiempo_s)}</dd>
+      <dt>Primer test superado</dt><dd>${r.tiempo_primer_test_s === '' ? '–' : mmss(r.tiempo_primer_test_s)}</dd>
+      <dt>Tests superados</dt><dd>${r.tests_ok}/${r.tests_total === '' ? '–' : r.tests_total}</dd>
+      <dt>Puntuación</dt><dd>${r.puntuacion}</dd>
+      <dt>Ejecuciones</dt><dd>${r.n_ejecuciones}</dd>
+      ${r.tratamiento === 'IA' ? `<dt>Consultas a la IA</dt><dd>${r.n_prompts}</dd>` : ''}</dl>`;
+    T.append(d);
+  });
+  const ia = rs.find(r => r.tratamiento === 'IA'), si = rs.find(r => r.tratamiento === 'SIN_IA'); let t = '';
+  if (ia && si && ia.completado && si.completado) {
+    const d = si.tiempo_s - ia.tiempo_s;
+    t = Math.abs(d) < 1 ? 'Tardaste prácticamente lo mismo con y sin IA.'
+      : `Fuiste más rápido/a ${d > 0 ? 'con' : 'sin'} IA: ${mmss(Math.abs(d))} de diferencia (${mmss(ia.tiempo_s)} con IA frente a ${mmss(si.tiempo_s)} sin IA).`;
+    t += ' Ten en cuenta que cada periodo tuvo un ejercicio distinto.';
+  } else if (ia && ia.completado && si) t = 'Completaste el periodo con IA, pero no el periodo sin IA.';
+  else if (si && si.completado && ia) t = 'Completaste el periodo sin IA, pero no el periodo con IA.';
+  else t = 'No completaste ninguno de los dos periodos.';
+  $('#fin-veredicto').textContent = t;
+}
+$('#btn-otra').onclick = () => {
+  previo = codigo; localStorage.removeItem('codigo'); codigo = ''; est = null;
+  $('#in-consent').checked = false; $('#in-codigo').value = ''; $('#err-reg').textContent = ''; $('#err-login').textContent = '';
+  mostrar('s-inicio');
+};
+
+/* ---- administrador (se abre escribiendo 000ADMIN) ---- */
+const AD = {j: null, token: '', orden: {col: 'participante', asc: true}};
+const NUMCOLS = ['grupo', 'periodo', 'finalizado', 'completado', 'tiempo_s', 'tiempo_primer_test_s', 'n_ejecuciones', 'tests_ok', 'tests_total', 'puntuacion', 'n_prompts', 'n_pegados', 'n_perdidas_foco'];
+const METRICAS = {tiempo_s: ['Tiempo total', 't'], tiempo_primer_test_s: ['Tiempo hasta el primer test pasado', 't'], puntuacion: ['Puntuación', 'p'],
+  n_ejecuciones: ['Nº de ejecuciones', 'n'], tests_ok: ['Tests pasados', 'n'], n_prompts: ['Nº de prompts a la IA', 'n'], n_pegados: ['Nº de pegados', 'n']};
+const COL_TR = {SIN_IA: '#cfd9e1', IA: '#b9a4ff'}, PALETA = ['#5aa7e6', '#6ee7a8', '#ffd166', '#ff8f82', '#c792ea', '#7fdbca'];
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const sd = a => a.length < 2 ? 0 : Math.sqrt(a.reduce((s, v) => s + (v - mean(a)) ** 2, 0) / (a.length - 1));
+const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const fmtV = (m, v) => v == null || isNaN(v) ? '–' : METRICAS[m][1] === 't' ? mmss(v) : (Number.isInteger(v) ? String(v) : v.toFixed(1));
+const lab = (g, c) => g === 'tratamiento' ? (c === 'IA' ? 'Con IA' : c === 'SIN_IA' ? 'Sin IA' : c) : g === 'periodo' ? 'Periodo ' + c : c;
+const nice = v => { const p = 10 ** Math.floor(Math.log10(v)); for (const s of [1, 2, 2.5, 5, 10]) if (s * p >= v) return s * p; return 10 * p; };
+let TIPS = [];
+
+function abrirLoginAdmin() {
+  const t = sessionStorage.getItem('admtoken');
+  if (t) cargarAdmin(t).catch(() => { sessionStorage.removeItem('admtoken'); loginAdmin(); }); else loginAdmin();
+}
+function loginAdmin() { $('#err-admin').textContent = ''; $('#in-token').value = ''; mostrar('s-adminlogin'); $('#in-token').focus(); }
+async function cargarAdmin(token) {
+  const r = await fetch('/api/admin/resumen?token=' + encodeURIComponent(token)); const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Error');
+  j.filas.forEach(f => NUMCOLS.forEach(k => { f[k] = (f[k] === '' || f[k] == null) ? null : Number(f[k]); }));
+  AD.j = j; AD.token = token; sessionStorage.setItem('admtoken', token);
+  mostrar('s-admin'); pintarKpis(); pintarTratamiento(); pintarTabla(); dibujar();
+}
+$('#btn-admin').onclick = async () => { try { await cargarAdmin($('#in-token').value); } catch (e) { $('#err-admin').textContent = e.message; } };
+$('#in-token').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-admin').click(); });
+$('#btn-admin-volver').onclick = () => mostrar('s-inicio');
+$('#btn-salir-admin').onclick = () => { sessionStorage.removeItem('admtoken'); AD.j = null; mostrar('s-inicio'); };
+$('#btn-recargar').onclick = () => cargarAdmin(AD.token).catch(e => alert(e.message));
+$('#btn-csv').onclick = () => { location.href = '/api/admin/export.csv?token=' + encodeURIComponent(AD.token); };
+['c-metrica', 'c-grupo', 'c-vista', 'c-solo'].forEach(id => $('#' + id).addEventListener('change', dibujar));
+
+function tabla(el, cols, filas, claseNum) {
+  el.innerHTML = '<thead><tr>' + cols.map(c => `<th data-c="${c.k}">${esc(c.t)}</th>`).join('') + '</tr></thead><tbody>' +
+    filas.map(f => '<tr>' + cols.map(c => `<td class="${c.n ? 'n' : ''}">${esc(String(c.f ? c.f(f) : (f[c.k] ?? '')))}</td>`).join('') + '</tr>').join('') + '</tbody>';
+}
+function pintarKpis() {
+  const f = AD.j.filas, fin = f.filter(x => x.finalizado === 1), ok = fin.filter(x => x.completado === 1);
+  const med = tr => { const v = ok.filter(x => x.tratamiento === tr && x.tiempo_s != null).map(x => x.tiempo_s); return v.length ? mmss(median(v)) : '–'; };
+  const it = [[AD.j.participantes, 'Participantes'], [`${fin.length} / ${f.length}`, 'Periodos finalizados'],
+    [fin.length ? Math.round(100 * ok.length / fin.length) + ' %' : '–', 'Periodos completados'],
+    [med('SIN_IA'), 'Mediana de tiempo · sin IA'], [med('IA'), 'Mediana de tiempo · con IA']];
+  $('#kpis').innerHTML = it.map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+function pintarTratamiento() {
+  const fin = AD.j.filas.filter(x => x.finalizado === 1);
+  const filas = ['SIN_IA', 'IA'].map(tr => {
+    const g = fin.filter(x => x.tratamiento === tr), ok = g.filter(x => x.completado === 1 && x.tiempo_s != null).map(x => x.tiempo_s);
+    const m = k => g.length ? mean(g.map(x => x[k] ?? 0)) : null;
+    return {tr: lab('tratamiento', tr), n: g.length, comp: g.length ? `${g.filter(x => x.completado === 1).length} (${Math.round(100 * g.filter(x => x.completado === 1).length / g.length)} %)` : '–',
+      tm: ok.length ? mmss(mean(ok)) : '–', tmed: ok.length ? mmss(median(ok)) : '–', pun: fmtV('puntuacion', m('puntuacion')), ej: fmtV('n_ejecuciones', m('n_ejecuciones')), pr: fmtV('n_prompts', m('n_prompts'))};
+  });
+  tabla($('#t-trat'), [{k: 'tr', t: 'Tratamiento'}, {k: 'n', t: 'Periodos', n: 1}, {k: 'comp', t: 'Completados', n: 1}, {k: 'tm', t: 'Tiempo medio', n: 1}, {k: 'tmed', t: 'Tiempo mediano', n: 1},
+    {k: 'pun', t: 'Puntuación media', n: 1}, {k: 'ej', t: 'Ejecuciones (media)', n: 1}, {k: 'pr', t: 'Prompts (media)', n: 1}], filas);
+}
+function pintarTabla() {
+  const {col, asc} = AD.orden, v = x => x[col] == null || x[col] === '' ? -Infinity : x[col];
+  const filas = [...AD.j.filas].sort((a, b) => (v(a) < v(b) ? -1 : v(a) > v(b) ? 1 : 0) * (asc ? 1 : -1));
+  const t = $('#t-filas');
+  tabla(t, AD.j.columnas.map(c => ({k: c, t: c + (c === col ? (asc ? ' ▲' : ' ▼') : ''), n: NUMCOLS.includes(c)})), filas);
+  t.querySelectorAll('th').forEach(th => th.onclick = () => { const c = th.dataset.c; AD.orden = {col: c, asc: AD.orden.col === c ? !AD.orden.asc : true}; pintarTabla(); });
+}
+
+function dibujar() {
+  const m = $('#c-metrica').value, vista = $('#c-vista').value, solo = $('#c-solo').checked;
+  const g = vista === 'pareada' ? 'tratamiento' : $('#c-grupo').value;
+  $('#c-grupo').disabled = vista === 'pareada';
+  const filas = AD.j.filas.filter(f => f.finalizado === 1 && (!solo || f.completado === 1) && f[m] != null);
+  const svg = $('#svg'), W = 860, H = 380, L = 72, R = 24, T = 26, B = 62;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); TIPS = []; $('#tip').style.display = 'none';
+  const vacio = txt => { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#8ea3b4">${txt}</text>`; $('#leyenda').innerHTML = ''; };
+  if (!filas.length) return vacio('Aún no hay datos para esta combinación.');
+  let cats = [...new Set(filas.map(f => String(f[g])))].sort();
+  if (g === 'tratamiento') cats = ['SIN_IA', 'IA'];
+  const color = c => COL_TR[c] || PALETA[cats.indexOf(c) % PALETA.length];
+  const vmax = Math.max(...filas.map(f => f[m]), 1e-9) * 1.08;
+  const cand = METRICAS[m][1] === 't' ? [15, 30, 60, 120, 300, 600, 900, 1200, 1800, 3600, 7200]
+    : [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000];
+  const paso = cand.find(s => vmax / s <= 6) || cand[cand.length - 1], nt = Math.max(2, Math.ceil(vmax / paso)), top = paso * nt;
+  const y = v => T + (H - T - B) * (1 - v / top);
+  const bw = (W - L - R) / cats.length, cx = i => L + bw * (i + .5);
+  let out = '';
+  for (let i = 0; i <= nt; i++) { const v = paso * i; out += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#1b3347"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" fill="#8ea3b4" font-size="12">${fmtV(m, v)}</text>`; }
+  out += `<text transform="translate(16 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" fill="#8ea3b4" font-size="12">${METRICAS[m][0]}</text>`;
+  const tipPunto = f => `<b>${esc(f.participante)}</b> · periodo ${f.periodo}<br>${f.tratamiento === 'IA' ? 'Con IA' : 'Sin IA'} · ${esc(f.experiencia)} · pareja ${esc(f.pareja)}<br>${METRICAS[m][0]}: <b>${fmtV(m, f[m])}</b>`;
+  if (vista === 'medias') {
+    cats.forEach((c, i) => {
+      const gf = filas.filter(f => String(f[g]) === c), vals = gf.map(f => f[m]);
+      out += `<text x="${cx(i)}" y="${H - B + 22}" text-anchor="middle" fill="#e6eef4" font-size="13">${esc(lab(g, c))} (n=${vals.length})</text>`;
+      if (!vals.length) return;
+      const mu = mean(vals), se = sd(vals) / Math.sqrt(vals.length), w = Math.min(130, bw * .55), col = color(c);
+      TIPS.push(`<b>${esc(lab(g, c))}</b><br>n = ${vals.length}<br>media ${fmtV(m, mu)} · mediana ${fmtV(m, median(vals))}<br>desv. típica ${fmtV(m, sd(vals))}`);
+      out += `<rect class="barra" data-i="${TIPS.length - 1}" x="${cx(i) - w / 2}" y="${y(mu)}" width="${w}" height="${Math.max(0, y(0) - y(mu))}" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="2" rx="6"/>`;
+      if (vals.length > 1) out += `<line x1="${cx(i)}" x2="${cx(i)}" y1="${y(Math.max(0, mu - se))}" y2="${y(mu + se)}" stroke="#e6eef4" stroke-width="2"/><line x1="${cx(i) - 6}" x2="${cx(i) + 6}" y1="${y(mu + se)}" y2="${y(mu + se)}" stroke="#e6eef4" stroke-width="2"/><line x1="${cx(i) - 6}" x2="${cx(i) + 6}" y1="${y(Math.max(0, mu - se))}" y2="${y(Math.max(0, mu - se))}" stroke="#e6eef4" stroke-width="2"/>`;
+      out += `<text x="${cx(i)}" y="${y(mu + se) - 10}" text-anchor="middle" fill="#e6eef4" font-size="13" font-weight="700" stroke="#07121d" stroke-width="4" paint-order="stroke" pointer-events="none">${fmtV(m, mu)}</text>`;
+      gf.forEach(f => { TIPS.push(tipPunto(f)); out += `<circle class="pt" data-i="${TIPS.length - 1}" cx="${cx(i) + ((hash(f.participante + f.periodo) % 100) / 100 - .5) * w * .8}" cy="${y(f[m])}" r="5" fill="${col}" stroke="#07121d" stroke-width="1.5"/>`; });
+    });
+    $('#leyenda').innerHTML = cats.map(c => `<span><i style="background:${color(c)}"></i>${esc(lab(g, c))}</span>`).join('') + '<span>Barra = media · línea = error estándar · puntos = participantes</span>';
+  } else {
+    const por = {}; filas.forEach(f => { (por[f.participante] = por[f.participante] || {})[f.tratamiento] = f; });
+    const pares = Object.values(por).filter(p => p.SIN_IA && p.IA);
+    if (!pares.length) return vacio('No hay participantes con ambos periodos para esta combinación.');
+    const x = {SIN_IA: cx(0), IA: cx(1)};
+    cats.forEach((c, i) => out += `<text x="${cx(i)}" y="${H - B + 22}" text-anchor="middle" fill="#e6eef4" font-size="13">${lab('tratamiento', c)} (n=${pares.length})</text>`);
+    pares.forEach(p => {
+      const a = p.SIN_IA[m], b = p.IA[m], d = b - a, col = d < 0 ? '#6ee7a8' : d > 0 ? '#ff8f82' : '#8ea3b4';
+      TIPS.push(`<b>${esc(p.IA.participante)}</b> (${esc(p.IA.experiencia)})<br>Sin IA: ${fmtV(m, a)}<br>Con IA: ${fmtV(m, b)}<br>Diferencia: ${d > 0 ? '+' : d < 0 ? '−' : ''}${fmtV(m, Math.abs(d))}`);
+      out += `<g class="par" data-i="${TIPS.length - 1}"><line class="vis" x1="${x.SIN_IA}" y1="${y(a)}" x2="${x.IA}" y2="${y(b)}" stroke="${col}" stroke-width="2" stroke-opacity=".6"/><line x1="${x.SIN_IA}" y1="${y(a)}" x2="${x.IA}" y2="${y(b)}" stroke="transparent" stroke-width="16"/><circle cx="${x.SIN_IA}" cy="${y(a)}" r="4.5" fill="${COL_TR.SIN_IA}"/><circle cx="${x.IA}" cy="${y(b)}" r="4.5" fill="${COL_TR.IA}"/></g>`;
+    });
+    const ma = mean(pares.map(p => p.SIN_IA[m])), mb = mean(pares.map(p => p.IA[m])), rombo = (px, py) => `${px},${py - 9} ${px + 9},${py} ${px},${py + 9} ${px - 9},${py}`;
+    out += `<line x1="${x.SIN_IA}" y1="${y(ma)}" x2="${x.IA}" y2="${y(mb)}" stroke="#e6eef4" stroke-width="2.5" stroke-dasharray="6 5" pointer-events="none"/>` +
+      `<polygon points="${rombo(x.SIN_IA, y(ma))}" fill="#e6eef4" pointer-events="none"/><polygon points="${rombo(x.IA, y(mb))}" fill="#e6eef4" pointer-events="none"/>` +
+      `<text x="${x.SIN_IA - 16}" y="${y(ma) - 12}" text-anchor="end" fill="#e6eef4" font-size="13" font-weight="700" stroke="#07121d" stroke-width="4" paint-order="stroke" pointer-events="none">${fmtV(m, ma)}</text><text x="${x.IA + 16}" y="${y(mb) - 12}" fill="#e6eef4" font-size="13" font-weight="700" stroke="#07121d" stroke-width="4" paint-order="stroke" pointer-events="none">${fmtV(m, mb)}</text>`;
+    $('#leyenda').innerHTML = '<span><i style="background:#6ee7a8"></i>Con IA menor que sin IA</span><span><i style="background:#ff8f82"></i>Con IA mayor que sin IA</span><span>◆ media · cada línea es un participante</span>';
+  }
+  svg.innerHTML = out;
+}
+$('#svg').addEventListener('mousemove', e => {
+  const tp = $('#tip'), t = e.target.closest('[data-i]');
+  if (!t) { tp.style.display = 'none'; return; }
+  tp.innerHTML = TIPS[t.dataset.i]; tp.style.display = 'block';
+  const r = $('#grafica').getBoundingClientRect();
+  tp.style.left = Math.max(0, Math.min(e.clientX - r.left + 14, r.width - tp.offsetWidth - 4)) + 'px';
+  tp.style.top = (e.clientY - r.top + 16) + 'px';
+});
+$('#svg').addEventListener('mouseleave', () => { $('#tip').style.display = 'none'; });
+
+/* ---- arranque ---- */
+(async () => {
+  if (location.pathname === '/admin') return abrirLoginAdmin();
+  if (codigo) { try { await refrescar(); return; } catch (e) { codigo = ''; localStorage.removeItem('codigo'); } }
+  mostrar('s-inicio');
+})();
+</script>
+</body>
+</html>

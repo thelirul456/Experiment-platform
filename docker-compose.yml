@@ -1,0 +1,26 @@
+services:
+  estudio:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data          # base de datos SQLite (se conserva entre reinicios)
+    environment:
+      ADMIN_TOKEN: "cambia-esto"  # contraseña del panel /admin
+      TIEMPO_MAX_MIN: "30"        # tiempo máximo por periodo
+      LAVADO_MIN: "0"             # espera obligatoria entre periodo 1 y 2 (0 = sesión continua)
+      PAREJAS: "A,B,C,D"          # parejas de ejercicios activas
+      # --- asistente de IA (condición "con IA"): cualquier API compatible con OpenAI ---
+      # Ollama local:  LLM_URL: "http://host.docker.internal:11434/v1/chat/completions"  y  LLM_MODEL: "qwen2.5-coder:7b"
+      # OpenAI/otros:  LLM_URL: "https://api.openai.com/v1/chat/completions", LLM_MODEL y LLM_API_KEY
+      LLM_URL: "mock"             # "mock" = respuestas simuladas, solo para probar
+      LLM_MODEL: ""
+      LLM_API_KEY: ""
+    # endurecimiento: el código de los participantes se ejecuta dentro de este contenedor
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 256
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
